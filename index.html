@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReelGenixBloggerKit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0A0A12;
+      --surface: #141229;
+      --elevated: #1C1840;
+      --border: #2A2748;
+      --text: #F2EFFF;
+      --muted: #B4AED1;
+      --a1: #A259FF;
+      --a2: #6A00FF;
+      --a3: #00D4FF;
+      --a4: #33FFA8;
+      --success: #39D98A;
+      --warn: #F6C034;
+      --danger: #FF6B6B;
+      --brand-gradient: linear-gradient(135deg, var(--a1), var(--a2) 45%, var(--a3));
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      overflow: hidden; /* Prevent body scroll when sidebar or modals are open */
+    }
+    /* Custom scrollbar for better aesthetics */
+    ::-webkit-scrollbar {
+        width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--a1);
+    }
+    /* Animated Background Styles */
+    .rgx-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      --parallaxX: 0px;
+      --parallaxY: 0px;
+    }
+    .rgx-layer {
+      position: absolute; inset: 0;
+      transform: translate(var(--parallaxX), var(--parallaxY));
+      will-change: transform;
+    }
+    @keyframes meshShift {
+      0% { transform: scale(1.05) rotate(0deg); filter: hue-rotate(0deg); }
+      50% { transform: scale(1.07) rotate(2deg); filter: hue-rotate(15deg); }
+      100% { transform: scale(1.05) rotate(0deg); filter: hue-rotate(0deg); }
+    }
+    .rgx-mesh {
+      background:
+        radial-gradient(1200px 800px at 20% 30%, rgba(255, 106, 136, 0.35), transparent 60%), /* #FF6A88 */
+        radial-gradient(1200px 800px at 80% 70%, rgba(6, 214, 160, 0.28), transparent 60%),   /* #06D6A0 */
+        radial-gradient(900px 700px at 50% 50%, rgba(255, 209, 102, 0.22), transparent 60%), /* #FFD166 */
+        radial-gradient(1400px 900px at 10% 80%, rgba(255, 153, 172, 0.25), transparent 70%), /* #FF99AC */
+        linear-gradient(180deg, #0A0A12 0%, #0D0C18 100%);
+      animation: meshShift 22s ease-in-out infinite;
+    }
+    @keyframes blobFloat {
+      0%,100% { transform: translate(-10px, -6px) scale(1); }
+      50% { transform: translate(8px, 10px) scale(1.06); }
+    }
+    .rgx-auroras .blob {
+      position: absolute;
+      width: 38vw; height: 38vw; border-radius: 50%;
+      min-width: 300px; min-height: 300px;
+      filter: blur(64px);
+      mix-blend-mode: screen;
+      opacity: 0.35; animation: blobFloat 18s ease-in-out infinite;
+    }
+    .rgx-auroras .b1 { top: -10%; left: -10%; background: radial-gradient(circle, #FF6A88, transparent 60%); }
+    .rgx-auroras .b2 { bottom: -12%; right: -14%; background: radial-gradient(circle, #06D6A0, transparent 60%); animation-delay: 2.5s; }
+    .rgx-auroras .b3 { top: 30%; right: 10%; background: radial-gradient(circle, #FFD166, transparent 60%); animation-delay: 5s; }
+    .rgx-canvas { width: 100%; height: 100%; }
+    .rgx-noise {
+      background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAP0lEQVQoU2P8////fwYiAHEwMDAw+P///xkYGLgZGBiEwQxg1cGJgQkQvGA0QxgGgWQ4VADgqkEJ0QwEAAJ5pGQ0rL1aWAAAAAElFTSuQmCC");
+      opacity: 0.06;
+      mix-blend-mode: overlay;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rgx-mesh, .rgx-auroras .blob {
+        animation: none;
+      }
+    }
+    .brand-gradient-text {
+        background: var(--brand-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-fill-color: transparent;
+    }
+    .glassmorphism {
+        background-color: rgba(20, 18, 41, 0.6);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--border);
+    }
+    .gradient-border-bottom::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--a1), var(--a3), transparent);
+    }
+    .gradient-border {
+        border: 1px solid transparent;
+        background-clip: padding-box;
+        position: relative;
+    }
+    .gradient-border::before {
+        content: '';
+        position: absolute;
+        top: 0; right: 0; bottom: 0; left: 0;
+        z-index: -1;
+        margin: -1px;
+        border-radius: inherit;
+        background: var(--brand-gradient);
+    }
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+  </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.1.1",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.1.1/",
+    "react/": "https://aistudiocdn.com/react@^19.1.1/",
+    "react-router-dom": "https://aistudiocdn.com/react-router-dom@^7.9.1",
+    "zustand": "https://aistudiocdn.com/zustand@^5.0.8",
+    "zustand/": "https://aistudiocdn.com/zustand@^5.0.8/",
+    "dayjs": "https://aistudiocdn.com/dayjs@^1.11.18",
+    "dayjs/": "https://aistudiocdn.com/dayjs@^1.11.18/"
+  }
+}
+</script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
