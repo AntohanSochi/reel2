@@ -13,34 +13,42 @@ const LoginPage: React.FC = () => {
   const { initData, isReady } = useTelegram();
   const { setSession, jwt } = useAuthStore();
   const addToast = useToastStore((state) => state.addToast);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [statusMessage, setStatusMessage] = useState('Initializing Telegram...');
 
   useEffect(() => {
     // If user is already logged in, redirect away from login page
     if (jwt) {
-      navigate('/home');
-    }
-  }, [jwt, navigate]);
-  
-  const handleLogin = async () => {
-    if (!initData) {
-      addToast('Telegram data not available. Please open this app through Telegram.', 'error');
+      navigate('/home', { replace: true });
       return;
     }
 
-    setIsLoading(true);
-    try {
-      const { jwt, user } = await authTWA(initData);
-      setSession(jwt, user);
-      addToast(`Welcome back, ${user.tgUser.first_name}!`, 'success');
-      navigate('/home');
-    } catch (error) {
-      addToast('Login failed. Please try again later.', 'error');
-      console.error(error);
-    } finally {
-      setIsLoading(false);
+    // Attempt automatic login when the Telegram SDK is ready and initData is available
+    if (isReady && initData) {
+      const autoLogin = async () => {
+        setStatusMessage('Authenticating with Telegram...');
+        setIsLoading(true);
+        try {
+          const { jwt, user } = await authTWA(initData);
+          setSession(jwt, user);
+          addToast(`Welcome back, ${user.tgUser.first_name}!`, 'success');
+          // Important: use replace to prevent user from going back to login page
+          navigate('/home', { replace: true });
+        } catch (error) {
+          addToast('Login failed. Please try again.', 'error');
+          console.error(error);
+          setStatusMessage('Authentication failed. Please try reloading.');
+          setIsLoading(false);
+        }
+      };
+      autoLogin();
+    } else if (isReady && !initData) {
+        // Handle case where app is opened outside of Telegram
+        setStatusMessage('Please open this app within Telegram to log in.');
+        setIsLoading(false);
     }
-  };
+
+  }, [isReady, initData, jwt, navigate, setSession, addToast]);
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 text-center">
@@ -53,24 +61,10 @@ const LoginPage: React.FC = () => {
           Your AI-powered toolkit for viral content creation.
         </p>
         <div className="mt-12">
-          {isLoading ? (
-            <div className="flex flex-col items-center">
-                <Spinner />
-                <p className="mt-4 text-[var(--muted)] animate-pulse">Authenticating with Telegram...</p>
+            <div className="flex flex-col items-center justify-center h-24">
+                {isLoading && <Spinner />}
+                <p className={`mt-4 text-[var(--muted)] ${isLoading ? 'animate-pulse' : ''}`}>{statusMessage}</p>
             </div>
-          ) : (
-             isReady ? (
-                <button
-                    onClick={handleLogin}
-                    className="w-full max-w-xs mx-auto text-center px-6 py-4 rounded-xl font-bold text-lg text-white transition-all duration-300 flex items-center justify-center gap-3 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[var(--bg)] focus:ring-[var(--a3)] bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--elevated)] hover:-translate-y-1"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="w-7 h-7" viewBox="0 0 24 24"><path fill="#0088cc" d="m9.417 15.181-.397 5.584c.568 0 .814-.244 1.109-.537l2.663-2.545 5.518 4.041c1.012.564 1.725.267 1.998-.931L23.43 3.682c.272-1.21-.488-1.722-1.284-1.435L1.15 8.94c-1.21.49-1.201 1.161-.224 1.455l5.882 1.833 13.98-8.803c.666-.423 1.268-.205.747.229Z"/></svg>
-                    Login via Telegram
-                </button>
-             ) : (
-                <div className="text-[var(--muted)]">Initializing Telegram...</div>
-             )
-          )}
         </div>
       </div>
     </div>
